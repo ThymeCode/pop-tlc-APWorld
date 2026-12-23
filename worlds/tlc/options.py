@@ -39,11 +39,14 @@ from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle
 #     display_name = "Hammer"
 #
 #
-class StartWithDashAbility(Toggle):
-    display_name= "Start with Dash Ability"
+#class StartWithDashAbility(Toggle):
+#    display_name= "Start with Dash Ability"
 
 class Tutorial(Toggle):
     display_name = "Tutorial"
+
+class StartWithTreeWarp(Toggle):
+    display_name = "Start with Tree Warp"
 # class ExtraStartingChest(Toggle):
 #     """
 #     Adds an extra chest in the bottom left, making room for an extra Confetti Cannon.
@@ -114,13 +117,14 @@ class Tutorial(Toggle):
 @dataclass
 class PoPTLCOptions(PerGameCommonOptions):
     tutorial : Tutorial
-    start_with_dash_ability: StartWithDashAbility
+    #start_with_dash_ability: StartWithDashAbility
+    start_with_tree_warp: StartWithTreeWarp
 
 # If we want to group our options by similar type, we can do so as well. This looks nice on the website.
 option_groups = [
     OptionGroup(
         "Gameplay Options",
-        [Tutorial, StartWithDashAbility],
+        [Tutorial, StartWithTreeWarp],# StartWithDashAbility],
     ),
     #OptionGroup(
     #    "Aesthetic Options",
@@ -152,6 +156,10 @@ option_groups = [
 option_presets = {
     "Test": {
         "tutorial": True,
-        "start_with_dash_ability": True,
+        #"start_with_dash_ability": True,
     },
+    "With Tree Warp":{
+        "tutorial": True,
+        "start_with_tree_warp": True
+    }
 }

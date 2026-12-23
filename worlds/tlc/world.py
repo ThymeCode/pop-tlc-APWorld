@@ -48,7 +48,7 @@ class PoPTLCWorld(World):
 
     # There is always one region that the generator starts from & assumes you can always go back to.
     # This defaults to "Menu", but you can change it by overriding origin_region_name.
-    origin_region_name = "Tutorial Invasion" # Will likely change to default to the first area of the actual map (lower city)
+    origin_region_name = "Menu"
 
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.
@@ -82,7 +82,7 @@ class PoPTLCWorld(World):
     def fill_slot_data(self) -> Mapping[str, Any]:
         # If you need access to the player's chosen options on the client side, there is a helper for that.
         slot_data = self.options.as_dict(
-            "tutorial", "start_with_dash_ability"
+            "tutorial", "start_with_tree_warp"
         )
 
         # What each of our locations holds, so the client knows at pickup time whether an item

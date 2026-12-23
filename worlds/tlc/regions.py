@@ -25,14 +25,19 @@ def create_and_connect_regions(world: PoPTLCWorld) -> None:
 def create_all_regions(world: PoPTLCWorld) -> None:
     # Creating a region is as simple as calling the constructor of the Region class.
 
-    tutorial_invasion = Region("Tutorial Invasion", world.player, world.multiworld)
+    """tutorial_invasion = Region("Tutorial Invasion", world.player, world.multiworld)
     tutorial_palace = Region("Tutorial Palace", world.player, world.multiworld)
     lower_city = Region("Lower City", world.player, world.multiworld)
     hyrcanian_forest = Region("Hyrcanian Forest", world.player, world.multiworld)
     tower_of_silence = Region("Tower of Silence", world.player, world.multiworld)
-    upper_city_palace = Region("Upper City Palace", world.player, world.multiworld)
+    upper_city_palace = Region("Upper City Palace", world.player, world.multiworld)"""
+    menu = Region("Menu", world.player, world.multiworld)
+    tutorial = Region("Tutorial", world.player, world.multiworld)
+    entire_world = Region("Entire World", world.player, world.multiworld)
+
+    regions = [menu, tutorial, entire_world]
     # Let's put all these regions in a list.
-    regions = [tutorial_invasion, tutorial_palace, lower_city, hyrcanian_forest, tower_of_silence, upper_city_palace]
+    #regions = [tutorial_invasion, tutorial_palace, lower_city, hyrcanian_forest, tower_of_silence, upper_city_palace]
 
     # Some regions may only exist if the player enables certain options.
     # In our case, the Hammer locks the top middle chest in its own room if the hammer option is enabled.
@@ -50,12 +55,15 @@ def connect_regions(world: PoPTLCWorld) -> None:
     # Luckily, once you've submitted your regions to multiworld.regions,
     # you can get them at any time using world.get_region(...).
 
-    tutorial_invasion = world.get_region("Tutorial Invasion")
+    """tutorial_invasion = world.get_region("Tutorial Invasion")
     tutorial_palace = world.get_region("Tutorial Palace")
     lower_city = world.get_region("Lower City")
     hyrcanian_forest = world.get_region("Hyrcanian Forest")
     tower_of_silence = world.get_region("Tower of Silence")
-    upper_city_palace = world.get_region("Upper City Palace")
+    upper_city_palace = world.get_region("Upper City Palace")"""
+    menu = world.get_region("Menu")
+    tutorial = world.get_region("Tutorial")
+    entire_world = world.get_region("Entire World")
 
     # Okay, now we can get connecting. For this, we need to create Entrances.
     # Entrances are inherently one-way, but crucially, AP assumes you can always return to the origin region.
@@ -70,11 +78,13 @@ def connect_regions(world: PoPTLCWorld) -> None:
     # An even easier way is to use the region.connect helper.
     # overworld.connect(right_room, "Overworld to Right Room")
     # right_room.connect(final_boss_room, "Right Room to Final Boss Room")
-    tutorial_invasion.connect(tutorial_palace, "First part of tutorial to second part of tutorial")
+    """tutorial_invasion.connect(tutorial_palace, "First part of tutorial to second part of tutorial")
     tutorial_palace.connect(lower_city, "Second part of tutorial to lower city hub")
     lower_city.connect(hyrcanian_forest, "Lower City bottom to hyrcanian forest")
     lower_city.connect(tower_of_silence, "TEST Tower of silence")
-    tower_of_silence.connect(upper_city_palace, "TEST Final boss")
+    tower_of_silence.connect(upper_city_palace, "TEST Final boss")"""
+    menu.connect(tutorial, "Tutorial up to entrance to Mt Qaf")
+    tutorial.connect(entire_world, "Tutorial to rest of the game")
     # The region.connect helper even allows adding a rule immediately.
     # We'll talk more about rule creation in the set_all_rules() function in rules.py.
     # overworld.connect(top_left_room, "Overworld to Top Left Room", lambda state: state.has("Key", world.player))

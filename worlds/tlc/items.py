@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from BaseClasses import Item, ItemClassification
+
+from .pop_tlc_items import DATA
 
 if TYPE_CHECKING:
     from .world import PoPTLCWorld
@@ -10,7 +12,7 @@ if TYPE_CHECKING:
 # Every item must have a unique integer ID associated with it.
 # We will have a lookup from item name to ID here that, in world.py, we will import and bind to the world class.
 # Even if an item doesn't exist on specific options, it must be present in this lookup.
-ITEM_NAME_TO_ID = {
+"""ITEM_NAME_TO_ID = {
     "Health Potion": 1,
     "Lore Scarf": 2,
     "Cannonball": 3,
@@ -27,11 +29,11 @@ ITEM_NAME_TO_ID = {
     "Key of Kings": 14,
     "Soma Tree Flower": 15,
 
-}
+}"""
 
 # Items should have a defined default classification.
 # In our case, we will make a dictionary from item name to classification.
-DEFAULT_ITEM_CLASSIFICATIONS = {
+"""DEFAULT_ITEM_CLASSIFICATIONS = {
     "Health Potion": ItemClassification.progression | ItemClassification.useful,
     "Lore Scarf": ItemClassification.progression,  # Items can have multiple classifications.
     "Cannonball": ItemClassification.progression,
@@ -47,14 +49,21 @@ DEFAULT_ITEM_CLASSIFICATIONS = {
     "Potion of Efficiency": ItemClassification.useful,
     "Key of Kings": ItemClassification.progression,
     "Soma Tree Flower": ItemClassification.useful,
-}
+}"""
 
+ITEM_NAME_TO_ID = {}
+DEFAULT_ITEM_CLASSIFICATIONS = {}
+ITEM_NAME_TO_COUNT = {}
 
 # Each Item instance must correctly report the "game" it belongs to.
 # To make this simple, it is common practice to subclass the basic Item class and override the "game" field.
 class PoPTLCItem(Item):
     game = "PoPTLC"
 
+for row in DATA:
+    ITEM_NAME_TO_ID[row.itemName] = row.id
+    DEFAULT_ITEM_CLASSIFICATIONS[row.itemName] = ItemClassification[row.classification.lower()]
+    ITEM_NAME_TO_COUNT[row.itemName] = row.count
 
 # Ontop of our regular itempool, our world must be able to create arbitrary amounts of filler as requested by core.
 # To do this, it must define a function called world.get_filler_item_name(), which we will define in world.py later.
@@ -98,7 +107,7 @@ def create_all_items(world: PoPTLCWorld) -> None:
     # Creating items should generally be done via the world's create_item method.
     # First, we create a list containing all the items that always exist.
 
-    itempool: list[Item] = [
+    """itempool: list[Item] = [
         #world.create_item("Health Potion"),
         #world.create_item("Lore Scarf"),
         #world.create_item("Cannonball"),
@@ -112,7 +121,12 @@ def create_all_items(world: PoPTLCWorld) -> None:
         #world.create_item("Potion of Efficiency"),
         world.create_item("Key of Kings"),
         world.create_item("Soma Tree Flower"),
-    ]
+    ]"""
+    itempool: list[Item] = []
+    for name, count in ITEM_NAME_TO_COUNT.items():
+        for i in range(count):
+            itempool.append(world.create_item(name))
+    #world.multiworld.itempool += itempool
 
     # Some items may only exist if the player enables certain options.
     # In our case, If the hammer option is enabled, the sixth item is the Hammer.
@@ -185,9 +199,12 @@ def create_all_items(world: PoPTLCWorld) -> None:
     # They will be sent as soon as they connect for the first time (depending on your client's item handling flag).
     # Players can add precollected items themselves via the generic "start_inventory" option.
     # If you want to add your own precollected items, you can do so via world.push_precollected().
-    if world.options.start_with_dash_ability:
-        starting_dash_ability = world.create_item("Bow Ability")
-        world.push_precollected(starting_dash_ability)
+    #if world.options.start_with_dash_ability:
+    #    starting_dash_ability = world.create_item("Bow Ability")
+    #    world.push_precollected(starting_dash_ability)
         # We're adding a filler item, but you can also add progression items to the player's precollected inventory.
     #    starting_confetti_cannon = world.create_item("Confetti Cannon")
     #    world.push_precollected(starting_confetti_cannon)
+    if world.options.start_with_tree_warp:
+        starting_tree_warp = world.create_item("Soma Tree Roots")
+        world.push_precollected(starting_tree_warp)

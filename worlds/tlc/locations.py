@@ -6,13 +6,15 @@ from BaseClasses import ItemClassification, Location
 
 from . import items
 
+from .pop_tlc_locations import DATA
+
 if TYPE_CHECKING:
     from .world import PoPTLCWorld
 
 # Every location must have a unique integer ID associated with it.
 # We will have a lookup from location name to ID here that, in world.py, we will import and bind to the world class.
 # Even if a location doesn't exist on specific options, it must be present in this lookup.
-LOCATION_NAME_TO_ID = {
+"""LOCATION_NAME_TO_ID = {
     "Tutorial Vahram Potion": 1,
     "Thomyris Scarf Gift": 2,
     "Piercing Attack Cutscene": 3,
@@ -28,8 +30,13 @@ LOCATION_NAME_TO_ID = {
     "Darius Soma Tree Flower Drop": 284,
     # Location IDs don't need to be sequential, as long as they're unique and greater than 0.
     # "Right Room Enemy Drop": 10,
-}
+}"""
+LOCATION_NAME_TO_ID = {}
+LOCATION_NAME_TO_REGION = {}
 
+for row in DATA:
+    LOCATION_NAME_TO_ID[row.LocationName] = row.Id
+    LOCATION_NAME_TO_REGION[row.LocationName] = row.Region
 
 # Each Location instance must correctly report the "game" it belongs to.
 # To make this simple, it is common practice to subclass the basic Location class and override the "game" field.
@@ -55,12 +62,23 @@ def create_all_locations(world: PoPTLCWorld) -> None:
 def create_regular_locations(world: PoPTLCWorld) -> None:
     # Finally, we need to put the Locations ("checks") into their regions.
     # Once again, before we do anything, we can grab our regions we created by using world.get_region()
-    tutorial_invasion = world.get_region("Tutorial Invasion")
-    tutorial_palace = world.get_region("Tutorial Palace")
-    lower_city = world.get_region("Lower City")
-    hyrcanian_forest = world.get_region("Hyrcanian Forest")
-    tower_of_silence = world.get_region("Tower of Silence")
-    upper_city_palace = world.get_region("Upper City Palace")
+    #tutorial_invasion = world.get_region("Tutorial Invasion")
+    #tutorial_palace = world.get_region("Tutorial Palace")
+    #lower_city = world.get_region("Lower City")
+    #hyrcanian_forest = world.get_region("Hyrcanian Forest")
+    #tower_of_silence = world.get_region("Tower of Silence")
+    #upper_city_palace = world.get_region("Upper City Palace")
+    #menu = world.get_region("Menu")
+    #tutorial = world.get_region("tutorial")
+    #entire_world = world.get_region("entire_world")
+
+    for name, region_name in LOCATION_NAME_TO_REGION.items():
+        if region_name == "":
+            region_name = "Entire World"
+        location_to_add = get_location_names_with_ids([name])
+        region = world.get_region(region_name)
+        region.add_locations(location_to_add, PoPTLCLocation)
+
     # One way to create locations is by just creating them directly via their constructor.
     # bottom_left_chest = PoPTLCLocation(
     #     world.player, "Bottom Left Chest", world.location_name_to_id["Bottom Left Chest"], overworld
@@ -90,8 +108,8 @@ def create_regular_locations(world: PoPTLCWorld) -> None:
     #lower_city.add_locations(lower_city_locations, PoPTLCLocation)
     #hyrcanian_forest_locations = get_location_names_with_ids(["Bow Location"])
     #hyrcanian_forest.add_locations(hyrcanian_forest_locations, PoPTLCLocation)
-    tower_of_silence_locations = get_location_names_with_ids(["Darius Key of Kings Drop", "Darius Soma Tree Flower Drop"])
-    tower_of_silence.add_locations(tower_of_silence_locations)
+    #tower_of_silence_locations = get_location_names_with_ids(["Darius Key of Kings Drop", "Darius Soma Tree Flower Drop"])
+    #tower_of_silence.add_locations(tower_of_silence_locations)
     # top_left_room_locations = get_location_names_with_ids(["Top Left Room Chest"])
     # top_left_room.add_locations(top_left_room_locations, PoPTLCLocation)
 
@@ -158,9 +176,10 @@ def create_events(world: PoPTLCWorld) -> None:
     # tower_of_silence.add_event(
     #     "Door of kings opened", "Working", location_type=PoPTLCLocation, item_type=items.PoPTLCItem
     # )
-    upper_city_palace= world.get_region("Upper City Palace")
-    upper_city_palace.add_event("Final Vahram Defeated", "Victory", location_type=PoPTLCLocation, item_type=items.PoPTLCItem)
-
+    #upper_city_palace= world.get_region("Upper City Palace")
+    #upper_city_palace.add_event("Final Vahram Defeated", "Victory", location_type=PoPTLCLocation, item_type=items.PoPTLCItem)
+    entire_world = world.get_region("Entire World")
+    entire_world.add_event("Final Vahram Defeated", "Victory", location_type=PoPTLCLocation, item_type = items.PoPTLCItem)
     # If you create all your regions and locations line-by-line like this,
     # the length of your create_regions might get out of hand.
     # Many worlds use more data-driven approaches using dataclasses or NamedTuples.
